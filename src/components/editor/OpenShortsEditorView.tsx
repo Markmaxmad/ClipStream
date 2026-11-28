@@ -30,6 +30,7 @@ import {
   type SegmentRange,
   type TranscriptWord,
 } from "../../types/studio";
+import { ErrorBoundary } from "../ErrorBoundary";
 import RemotionPreview from "../RemotionPreview";
 import EffectsExportPanel from "./EffectsExportPanel";
 import HookPanel from "./HookPanel";
@@ -908,14 +909,19 @@ export default function OpenShortsEditorView({
                     maxWidth: "100%",
                   }}
                 >
-                  <RemotionPreview
-                    videoUrl={clip.rawVideoUrl}
-                    durationInSeconds={Math.max(1, clip.duration)}
-                    aspectRatio={clip.aspectRatio}
-                    subtitles={liveSubtitleConfig}
-                    hook={liveHookConfig}
-                    effects={draftEffects}
-                  />
+                  <ErrorBoundary
+                    fallbackTitle="Error en vista previa Remotion"
+                    onReset={() => setMonitorMode("dual")}
+                  >
+                    <RemotionPreview
+                      videoUrl={clip.rawVideoUrl}
+                      durationInSeconds={Math.max(1, clip.duration)}
+                      aspectRatio={clip.aspectRatio}
+                      subtitles={liveSubtitleConfig}
+                      hook={liveHookConfig}
+                      effects={draftEffects}
+                    />
+                  </ErrorBoundary>
                 </div>
               </div>
             ) : (

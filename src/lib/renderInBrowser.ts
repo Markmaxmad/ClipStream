@@ -1,4 +1,3 @@
-import { renderMediaOnWeb } from "@remotion/web-renderer";
 import { ShortVideo } from "../remotion/compositions/ShortVideo";
 import {
   ASPECT_DIMENSIONS,
@@ -21,6 +20,7 @@ export interface BrowserRenderParams {
 
 /**
  * Port of OpenShorts lib/renderInBrowser.js using @remotion/web-renderer (WebCodecs).
+ * Loaded dynamically on demand so initial page load stays fast and resilient.
  */
 export async function renderInBrowser({
   videoUrl,
@@ -32,6 +32,7 @@ export async function renderInBrowser({
   onProgress,
   signal,
 }: BrowserRenderParams): Promise<string> {
+  const { renderMediaOnWeb } = await import("@remotion/web-renderer");
   const fps = 30;
   const durationInFrames = Math.max(1, Math.round(durationInSeconds * fps));
   const dims = ASPECT_DIMENSIONS[aspectRatio] ?? ASPECT_DIMENSIONS["9:16"];

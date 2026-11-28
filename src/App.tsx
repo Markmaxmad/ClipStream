@@ -1,8 +1,11 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 import CreateClipsView from "./components/CreateClipsView";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import MyClipsView from "./components/MyClipsView";
-import OpenShortsEditorView from "./components/editor/OpenShortsEditorView";
 import type { ProjectJob } from "./types/studio";
+
+const OpenShortsEditorView = lazy(() => import("./components/editor/OpenShortsEditorView"));
 
 type MainSection = "create" | "clips" | "editor";
 
@@ -143,49 +146,64 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1">
-        {section === "create" && (
-          <CreateClipsView
-            activeJob={activeJob}
-            onJobStarted={handleJobStarted}
-            onJobUpdated={upsertJob}
-            onGoToMyClips={handleGoToMyClips}
-            onOpenClipInEditor={handleOpenClipInEditor}
-          />
-        )}
+        <ErrorBoundary
+          onReset={() => {
+            setSection("create");
+          }}
+        >
+          {section === "create" && (
+            <CreateClipsView
+              activeJob={activeJob}
+              onJobStarted={handleJobStarted}
+              onJobUpdated={upsertJob}
+              onGoToMyClips={handleGoToMyClips}
+              onOpenClipInEditor={handleOpenClipInEditor}
+            />
+          )}
 
-        {section === "clips" && (
-          <MyClipsView
-            jobs={jobs}
-            selectedProjectId={selectedProjectId}
-            onSelectProject={setSelectedProjectId}
-            onEditClip={handleOpenClipInEditor}
-            onDeleteClip={handleDeleteClip}
-            onDeleteProject={handleDeleteProject}
-            onRenameProject={handleRenameProject}
-            onGoToCreate={() => {
-              setActiveJobId(null);
-              setSection("create");
-            }}
-          />
-        )}
+          {section === "clips" && (
+            <MyClipsView
+              jobs={jobs}
+              selectedProjectId={selectedProjectId}
+              onSelectProject={setSelectedProjectId}
+              onEditClip={handleOpenClipInEditor}
+              onDeleteClip={handleDeleteClip}
+              onDeleteProject={handleDeleteProject}
+              onRenameProject={handleRenameProject}
+              onGoToCreate={() => {
+                setActiveJobId(null);
+                setSection("create");
+              }}
+            />
+          )}
 
-        {section === "editor" && (
-          <OpenShortsEditorView
-            jobs={jobs}
-            selectedJobId={editorJobId}
-            selectedClipIndex={editorClipIndex}
-            onSelectClip={(jid, cidx) => {
-              setEditorJobId(jid);
-              setEditorClipIndex(cidx);
-            }}
-            onJobUpdated={upsertJob}
-            onGoToCreate={() => {
-              setActiveJobId(null);
-              setSection("create");
-            }}
-            onGoToMyClips={() => setSection("clips")}
-          />
-        )}
+          {section === "editor" && (
+            <Suspense
+              fallback={
+                <div className="max-w-3xl mx-auto px-4 py-20 flex flex-col items-center justify-center gap-3 text-sm text-zinc-400">
+                  <Loader2 size={22} className="animate-spin text-[#E5A93C]" />
+                  <span>Cargando editor de OpenShorts...</span>
+                </div>
+              }
+            >
+              <OpenShortsEditorView
+                jobs={jobs}
+                selectedJobId={editorJobId}
+                selectedClipIndex={editorClipIndex}
+                onSelectClip={(jid, cidx) => {
+                  setEditorJobId(jid);
+                  setEditorClipIndex(cidx);
+                }}
+                onJobUpdated={upsertJob}
+                onGoToCreate={() => {
+                  setActiveJobId(null);
+                  setSection("create");
+                }}
+                onGoToMyClips={() => setSection("clips")}
+              />
+            </Suspense>
+          )}
+        </ErrorBoundary>
       </main>
 
       {/* Minimal Footer with OpenShorts MIT Attribution */}
