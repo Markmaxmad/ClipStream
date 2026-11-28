@@ -2,5 +2,7 @@
   "name": "ClipStream Studio",
   "description": "Plataforma web minimalista basada en OpenShorts para crear, reencuadrar, subtitular, traducir y editar clips de streamers con IA.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
