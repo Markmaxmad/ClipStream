@@ -118,7 +118,15 @@ async function setProgress(
 }
 
 async function downloadVideoFromUrl(rawUrl: string, destPath: string): Promise<void> {
-  const validated = await validatePublicHttpUrl(rawUrl);
+  let validated = await validatePublicHttpUrl(rawUrl);
+
+  if (validated.hostname.toLowerCase() === "github.com") {
+    const match = /^\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/.exec(validated.pathname);
+    if (match) {
+      const rawGithubUrl = `https://raw.githubusercontent.com/${match[1]}/${match[2]}/${match[3]}`;
+      validated = await validatePublicHttpUrl(rawGithubUrl);
+    }
+  }
 
   // Use ffmpeg directly for HLS (.m3u8) or direct media streams, else fetch with redirect/size check
   const lowerPath = validated.pathname.toLowerCase();
